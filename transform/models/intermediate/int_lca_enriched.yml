@@ -1,0 +1,26 @@
+version: 2
+
+models:
+  - name: int_lca_enriched
+    description: "LCA cases with data-role classification, annual wages and cleaned employer names."
+    columns:
+      - name: case_number
+        data_tests:
+          - unique
+          - not_null
+      - name: role_family
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["Machine Learning / AI", "Data Engineer", "Data Scientist",
+                         "Data Analyst / BI", "Statistics / Operations Research", "Other"]
+      - name: classification_method
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["Job title", "SOC code", "Not a data role"]
+      - name: employer_name_clean
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
