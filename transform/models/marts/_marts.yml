@@ -1,0 +1,60 @@
+version: 2
+
+models:
+  - name: fct_lca_applications
+    description: "One row per H-1B LCA application for a data role."
+    columns:
+      - name: case_number
+        data_tests:
+          - unique
+          - not_null
+      - name: employer_name
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_employer')
+                field: employer_name
+      - name: role_family
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_role')
+                field: role_family
+      - name: location_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_location')
+                field: location_key
+
+  - name: dim_employer
+    description: "One row per employer, with a sponsor size band."
+    columns:
+      - name: employer_name
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dim_role
+    description: "One row per data role family."
+    columns:
+      - name: role_family
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dim_location
+    description: "One row per worksite city and state."
+    columns:
+      - name: location_key
+        data_tests:
+          - unique
+          - not_null
+
+  - name: mart_employer_scorecard
+    description: "Employer-level sponsorship volume, certification rate, pay and combined score."
+    columns:
+      - name: employer_name
+        data_tests:
+          - unique
+          - not_null
