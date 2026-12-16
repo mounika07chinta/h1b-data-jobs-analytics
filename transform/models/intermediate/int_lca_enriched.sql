@@ -1,7 +1,8 @@
 -- Intermediate: business logic on top of staging.
 --   1) classify data roles (job title keywords first, SOC code as fallback)
 --   2) convert offered and prevailing wages to annual amounts
---   3) standardize employer names (case, punctuation, legal suffixes)
+--   3) standardize employer names (Level 1: case, punctuation, legal suffixes)
+--   4) group subsidiaries under a parent company (Level 2: seed mapping)
 
 with stg as (
     select * from {{ ref('stg_lca') }}
@@ -50,7 +51,7 @@ roles as (
     from stg
 ),
 
-final as (
+enriched as (
     select
         case_number,
         case_status,
@@ -71,11 +72,11 @@ final as (
 
         employer_name_raw,
         -- Level 1 cleaning: uppercase, & -> AND, drop punctuation,
-        -- remove legal endings (INC, LLC, CORP...), collapse extra spaces
+        -- remove legal endings (INC, LLC, CORP, "AND CO"...), collapse extra spaces
         trim(regexp_replace(
             regexp_replace(
                 regexp_replace(upper(replace(employer_name_raw, '&', ' AND ')), '[^A-Z0-9 ]', ' ', 'g'),
-                '(\s+(INC|INCORPORATED|LLC|LLP|LP|CORP|CORPORATION|CO|COMPANY|LTD|LIMITED|PLLC|PC))+\s*$', '', 'g'),
+                '(\s+(AND|INC|INCORPORATED|LLC|LLP|LP|CORP|CORPORATION|CO|COMPANY|LTD|LIMITED|PLLC|PC))+\s*$', '', 'g'),
             '\s+', ' ', 'g'))                                   as employer_name_clean,
 
         worksite_city,
@@ -95,6 +96,21 @@ final as (
         coalesce(wage_from * wage_factor not between 30000 and 1000000, true)
                                                                 as is_wage_outlier
     from roles
+),
+
+parents as (
+    select * from {{ ref('employer_parents') }}
+),
+
+final as (
+    select
+        e.*,
+        -- Level 2: group subsidiaries under one parent; otherwise keep the Level 1 name
+        coalesce(p.employer_parent, e.employer_name_clean)      as employer_name,
+        p.employer_parent is not null                           as is_parent_mapped
+    from enriched e
+    left join parents p
+        on regexp_matches(e.employer_name_clean, p.pattern)
 )
 
 select * from final

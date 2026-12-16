@@ -23,12 +23,12 @@ print(con.sql("""
     ORDER BY median_salary DESC
 """))
 
-print("Top 25 employers for data roles (after Level 1 name cleaning):")
+print("Top 25 employers for data roles (after Level 2 parent mapping):")
 con.sql("""
-    SELECT employer_name_clean, COUNT(*) AS applications
+    SELECT employer_name, COUNT(*) AS applications
     FROM int_lca_enriched
     WHERE is_data_role
-    GROUP BY employer_name_clean
+    GROUP BY employer_name
     ORDER BY applications DESC
     LIMIT 25
 """).show(max_rows=25)
