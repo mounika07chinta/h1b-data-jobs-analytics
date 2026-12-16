@@ -1,0 +1,13 @@
+name: h1b
+version: "1.0.0"
+profile: h1b
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+
+models:
+  h1b:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table

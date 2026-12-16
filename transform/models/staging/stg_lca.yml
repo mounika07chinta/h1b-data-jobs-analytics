@@ -1,0 +1,24 @@
+version: 2
+
+models:
+  - name: stg_lca
+    description: "One row per LCA case from the DOL disclosure files, with cleaned types and formats."
+    columns:
+      - name: case_number
+        description: "Unique DOL case ID"
+        data_tests:
+          - unique
+          - not_null
+      - name: decision_date
+        data_tests:
+          - not_null
+      - name: case_status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["Certified", "Certified - Withdrawn", "Withdrawn", "Denied"]
+      - name: wage_unit
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["Year", "Hour", "Month", "Week", "Bi-Weekly"]

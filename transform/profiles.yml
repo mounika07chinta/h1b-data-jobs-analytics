@@ -1,0 +1,7 @@
+h1b:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: ../data/h1b.duckdb
+      threads: 4
