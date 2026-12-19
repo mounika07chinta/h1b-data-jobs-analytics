@@ -128,9 +128,13 @@ flowchart LR
 | **Locations** | Top states, city volume vs. salary, top 25 cities |
 | **Employer Explorer** | Search any employer with 10+ certified LCAs: volume, median salary, senior share, roles, locations, score |
 
-| Locations | Employer Explorer |
-|---|---|
-| ![Locations](dashboard/locations.png) | ![Employer Explorer](dashboard/employer_explorer.png) |
+**Locations**
+
+![Locations](dashboard/locations.png)
+
+**Employer Explorer**
+
+![Employer Explorer](dashboard/employer_explorer.png)
 
 ---
 
